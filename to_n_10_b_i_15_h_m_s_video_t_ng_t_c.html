@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toán 10 - Bài 15: Hàm số | Học Tương Tác</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- MathJax 3 Configuration & Loader -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady();
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* Hiệu ứng lật thẻ 3D cho Bước 2 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Khung video chuẩn tỉ lệ 16:9 */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 1rem;
+      background: #0f172a;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Thông báo nhẹ (Thay thế alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Thanh điều hướng & Header trên cùng -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tiêu đề bài học -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+            f(x)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Toán 10 • Kết nối tri thức</span>
+              <span id="gv-badge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Chế độ Giáo viên</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mt-0.5">Bài 15: Hàm số</h1>
+          </div>
+        </div>
+
+        <!-- Thanh tiến trình 4 bước -->
+        <nav aria-label="Tiến trình 4 bước" class="grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <button onclick="switchStep(1)" id="tab-btn-1" class="step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center shrink-0">1</span>
+            <span class="truncate">Video</span>
+          </button>
+          <button onclick="switchStep(2)" id="tab-btn-2" class="step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center shrink-0">2</span>
+            <span class="truncate">Ghi nhớ</span>
+          </button>
+          <button onclick="switchStep(3)" id="tab-btn-3" class="step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center shrink-0">3</span>
+            <span class="truncate">Luyện tập</span>
+          </button>
+          <button onclick="switchStep(4)" id="tab-btn-4" class="step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center shrink-0">4</span>
+            <span class="truncate">Kết quả</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================================= -->
+    <!-- BƯỚC 1: VIDEO TƯƠNG TÁC                                   -->
+    <!-- ========================================================= -->
+    <section id="step-1" class="step-section space-y-6">
+      <!-- Bảng điều khiển Chế độ Giáo viên (Ẩn mặc định, hiện khi ?gv=1 hoặc bật ở Bước 4) -->
+      <div id="gv-panel" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200 pb-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-amber-900 flex items-center gap-2">
+              <span>🛠️ Công cụ Giáo viên: Chỉnh sửa & Thêm trạm dừng</span>
+            </h2>
+            <p class="text-xs text-amber-800 mt-0.5">Phát video tới thời điểm mong muốn, bấm "Lấy lúc này" để tạo trạm mới hoặc tải tệp bài giảng đã cập nhật.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="gvCaptureTime()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition">
+              ⏱️ Lấy lúc này (<span id="gv-live-time">00:00</span>)
+            </button>
+            <button onclick="gvDownloadJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition">
+              📥 Tải bai.json
+            </button>
+            <button onclick="gvDownloadHTML()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              💾 Tải index.html mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Form thêm/sửa trạm nhanh cho GV -->
+        <div id="gv-editor-form" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-amber-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mốc thời gian (giây)</label>
+            <input type="number" id="gv-time-sec" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tiêu đề trạm</label>
+            <input type="text" id="gv-title" placeholder="VD: Trạm 7: Củng cố kiến thức" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Câu hỏi (Hỗ trợ công thức LaTeX $...$)</label>
+            <textarea id="gv-question" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phương án A</label>
+            <input type="text" id="gv-opt-0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phương án B</label>
+            <input type="text" id="gv-opt-1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phương án C</label>
+            <input type="text" id="gv-opt-2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phương án D</label>
+            <input type="text" id="gv-opt-3" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Đáp án đúng</label>
+            <select id="gv-correct" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="0">Phương án A</option>
+              <option value="1">Phương án B</option>
+              <option value="2">Phương án C</option>
+              <option value="3">Phương án D</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lời giải chi tiết</label>
+            <input type="text" id="gv-explanation" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div class="md:col-span-2 flex justify-end gap-2 mt-1">
+            <button onclick="document.getElementById('gv-editor-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Đóng</button>
+            <button onclick="gvSaveStation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Lưu trạm vào bài</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột trái: Trình phát Video + Thanh trạm -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="video-wrapper shadow-inner">
+              <div id="youtube-player"></div>
+            </div>
+
+            <!-- Thông tin nguồn video & trạng thái -->
+            <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-100 text-red-600 font-bold">▶</span>
+                <span>Nguồn bài giảng: <strong class="text-slate-800">VietJack THPT Official</strong></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span>Thời gian: <strong id="video-time-display" class="text-indigo-600 font-mono">00:00</strong> / 53:47</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
+                  Đã xong: <span id="stations-completed-count">0</span>/<span id="stations-total-count">6</span> trạm
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lộ trình các trạm dừng -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">Lộ trình các trạm tương tác</h3>
+              <span class="text-xs text-slate-500">Bấm vào trạm đã mở để xem lại</span>
+            </div>
+            <div id="stations-timeline" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Render bằng JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Khung câu hỏi trạm dừng tương tác -->
+        <div class="lg:col-span-5">
+          <div id="station-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition-all">
+            <!-- Trạng thái chờ khi đang xem video -->
+            <div id="station-idle-view" class="text-center py-8 space-y-4">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto text-2xl shadow-sm">
+                🎯
+              </div>
+              <div class="space-y-1.5">
+                <h3 class="text-base font-bold text-slate-900">Đang theo dõi bài giảng</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Video sẽ <strong>tự động dừng</strong> tại <span id="next-station-hint" class="font-semibold text-indigo-600">02:39 (Trạm 1)</span> để kiểm tra mức độ hiểu bài của em.
+                </p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 text-left text-xs text-slate-600 space-y-1.5 border border-slate-100">
+                <p class="font-semibold text-slate-800">📌 Quy tắc tính điểm trạm:</p>
+                <p>• Trả lời đúng ngay lần đầu: <strong class="text-emerald-600">100% điểm</strong></p>
+                <p>• Đúng sau khi xem Gợi ý 1: <strong class="text-amber-600">60% điểm</strong></p>
+                <p>• Đúng sau khi xem Gợi ý 2: <strong class="text-orange-600">30% điểm</strong></p>
+                <p>• Xem lời giải chi tiết: <strong class="text-slate-500">0% điểm</strong> (vẫn được mở khóa tiếp)</p>
+              </div>
+              <div class="pt-2">
+                <button onclick="jumpToNextStation()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                  ⏩ Đến sát trạm tiếp theo (Thử nghiệm nhanh)
+                </button>
+              </div>
+            </div>
+
+            <!-- Trạng thái hiển thị câu hỏi khi video dừng tại trạm -->
+            <div id="station-active-view" class="hidden space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <span id="active-station-badge" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">
+                  Trạm 1 • 02:39
+                </span>
+                <span id="active-station-max-score" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                  Điểm tối đa: 100%
+                </span>
+              </div>
+
+              <div>
+                <p id="active-station-topic" class="text-xs font-semibold text-indigo-600 uppercase tracking-wide mb-1">Khái niệm hàm số</p>
+                <div id="active-station-question" class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                  <!-- Nội dung câu hỏi -->
+                </div>
+              </div>
+
+              <!-- Các phương án lựa chọn -->
+              <div id="active-station-options" class="space-y-2.5">
+                <!-- Render bằng JS -->
+              </div>
+
+              <!-- Khu vực Gợi ý -->
+              <div id="hints-box" class="space-y-2">
+                <div id="hint-1-content" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed"></div>
+                <div id="hint-2-content" class="hidden p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-900 leading-relaxed"></div>
+              </div>
+
+              <!-- Lời giải chi tiết -->
+              <div id="station-solution-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 space-y-1">
+                <p class="font-bold text-emerald-800">💡 Lời giải chi tiết:</p>
+                <div id="station-solution-text" class="leading-relaxed"></div>
+              </div>
+
+              <!-- Thanh nút hành động của trạm -->
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-hint-1" onclick="revealHint(1)" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
+                    💡 Gợi ý 1 (-40%)
+                  </button>
+                  <button id="btn-hint-2" onclick="revealHint(2)" class="hidden px-3 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 text-xs font-semibold transition">
+                    💡 Gợi ý 2 (-70%)
+                  </button>
+                  <button id="btn-show-solution" onclick="revealSolution()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    Xem lời giải (0%)
+                  </button>
+                </div>
+
+                <button id="btn-continue-video" onclick="continueAfterStation()" class="hidden w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+                  ▶ Tiếp tục xem bài giảng
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nút chuyển sang Bước 2 -->
+          <div class="mt-4 flex justify-end">
+            <button onclick="switchStep(2)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <span>Sang Bước 2: Thẻ ghi nhớ</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BƯỚC 2: THẺ GHI NHỚ (FLASHCARDS 3D)                       -->
+    <!-- ========================================================= -->
+    <section id="step-2" class="step-section hidden max-w-3xl mx-auto space-y-6">
+      <div class="text-center space-y-1.5">
+        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Bước 2 / 4 • Hệ thống hóa kiến thức</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Thẻ Ghi Nhớ Trọng Tâm Bài 15</h2>
+        <p class="text-sm text-slate-600">Chạm vào thẻ để lật xem định nghĩa và công thức chuẩn SGK Kết nối tri thức.</p>
+      </div>
+
+      <!-- Tiến độ học thẻ -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-4">
+        <span class="text-xs sm:text-sm font-semibold text-slate-700">Thẻ <span id="fc-index-display" class="text-indigo-600">1</span> / 6</span>
+        <div class="flex-1 bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="fc-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 16.66%"></div>
+        </div>
+        <span class="text-xs sm:text-sm font-semibold text-emerald-600">Đã thuộc: <span id="fc-mastered-count">0</span>/6</span>
+      </div>
+
+      <!-- Khung thẻ 3D -->
+      <div class="perspective-1000 w-full">
+        <div id="flashcard-inner" onclick="flipFlashcard()" class="relative w-full min-h-[280px] sm:min-h-[320px] cursor-pointer transform-style-3d">
+          <!-- Mặt trước -->
+          <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold mb-4">Mặt trước • Thuật ngữ / Khái niệm</span>
+            <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+              Định nghĩa hàm số
+            </h3>
+            <p class="mt-6 text-xs text-slate-400 flex items-center gap-1.5">
+              <span>🔄 Chạm vào thẻ để xem nội dung chi tiết</span>
+            </p>
+          </div>
+
+          <!-- Mặt sau -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-3xl shadow-md p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+            <span class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold mb-4">Mặt sau • Nội dung ghi nhớ</span>
+            <div id="fc-back-text" class="text-base sm:text-lg font-medium leading-relaxed">
+              <!-- Nội dung mặt sau -->
+            </div>
+            <p class="mt-6 text-xs text-indigo-200">🔄 Chạm lại để úp thẻ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nút điều khiển thẻ -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="prevFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition">
+          ← Thẻ trước
+        </button>
+
+        <button id="btn-mark-mastered" onclick="toggleMasteredFlashcard()" class="px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-sm font-bold transition">
+          ✓ Đánh dấu đã thuộc
+        </button>
+
+        <button onclick="nextFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition">
+          Thẻ sau →
+        </button>
+      </div>
+
+      <!-- Điều hướng bước -->
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="switchStep(1)" class="px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition">
+          ← Quay lại Video
+        </button>
+        <button onclick="switchStep(3)" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          Sang Bước 3: Luyện tập →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BƯỚC 3: LUYỆN TẬP TỔNG HỢP                                -->
+    <!-- ========================================================= -->
+    <section id="step-3" class="step-section hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Bước 3 / 4 • Kiểm tra vận dụng</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1.5">Bài Luyện Tập Tổng Hợp (6 Câu)</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Hoàn thành tất cả các câu hỏi dưới đây và bấm nộp bài để xem chấm điểm chi tiết.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+            Lượt làm: <span id="practice-attempt-badge" class="text-indigo-600">1</span>
+          </span>
+          <span id="practice-score-badge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">
+            Điểm: 0/10
+          </span>
+        </div>
+      </div>
+
+      <!-- Danh sách 6 câu hỏi luyện tập -->
+      <div id="practice-questions-list" class="space-y-4">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Khu vực nút Nộp bài / Làm lại -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p id="practice-status-hint" class="text-xs sm:text-sm text-slate-600">
+          Hãy chọn đáp án cho cả 6 câu hỏi trước khi nộp bài.
+        </p>
+        <div class="flex flex-wrap gap-3 w-full sm:w-auto justify-end">
+          <button id="btn-submit-practice" onclick="submitPractice()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            📝 Nộp bài luyện tập
+          </button>
+          <button id="btn-retry-practice" onclick="retryPractice()" class="hidden w-full sm:w-auto px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">
+            🔄 Làm lại lượt mới
+          </button>
+          <button onclick="switchStep(4)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+            Xem Kết quả →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BƯỚC 4: KẾT QUẢ & GỬI ZALO                                -->
+    <!-- ========================================================= -->
+    <section id="step-4" class="step-section hidden max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-1.5 border-b border-slate-100 pb-5">
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Bước 4 / 4 • Tổng kết học tập</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Phiếu Kết Quả Học Tập</h2>
+          <p class="text-sm text-slate-600">Toán 10 - Bài 15: Hàm số (Kết nối tri thức)</p>
+        </div>
+
+        <!-- Nhập thông tin học sinh -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="student-name" class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên học sinh *</label>
+            <input type="text" id="student-name" oninput="updateSummaryPreview()" placeholder="Ví dụ: Nguyễn Minh Anh" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="student-class" class="block text-xs font-bold text-slate-700 mb-1.5">Lớp *</label>
+            <input type="text" id="student-class" oninput="updateSummaryPreview()" placeholder="Ví dụ: 10A1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- 3 Thẻ thống kê điểm -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-center">
+            <p class="text-xs font-semibold text-indigo-700">Điểm Trạm Video</p>
+            <p id="res-station-score" class="text-2xl font-extrabold text-indigo-900 mt-1">0%</p>
+            <p id="res-station-detail" class="text-xs text-indigo-600 mt-0.5">Hoàn thành 0/6 trạm</p>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-4 text-center">
+            <p class="text-xs font-semibold text-amber-800">Thẻ Ghi Nhớ</p>
+            <p id="res-flashcard-score" class="text-2xl font-extrabold text-amber-900 mt-1">0/6</p>
+            <p class="text-xs text-amber-700 mt-0.5">Thẻ đã đánh dấu thuộc</p>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 text-center">
+            <p class="text-xs font-semibold text-emerald-800">Điểm Luyện Tập</p>
+            <p id="res-practice-score" class="text-2xl font-extrabold text-emerald-900 mt-1">Chưa nộp</p>
+            <p id="res-practice-detail" class="text-xs text-emerald-700 mt-0.5">Lượt làm: 0</p>
+          </div>
+        </div>
+
+        <!-- Khung xem trước tin nhắn gửi Zalo -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Nội dung báo cáo gửi giáo viên (Zalo):</label>
+          <textarea id="zalo-report-preview" rows="7" readonly class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <!-- Nút hành động chính -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+          <button onclick="copyZaloReport()" class="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>📋 Sao chép kết quả gửi Zalo</span>
+          </button>
+          <button onclick="toggleTeacherMode()" class="w-full sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            🛠️ Chế độ Giáo viên
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Chân trang -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    Trang học tập tương tác Toán 10 (Kết nối tri thức) • Nhúng bài giảng từ kênh <strong>VietJack THPT Official</strong>.
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MÃ NGUỒN JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG           -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * DỮ LIỆU BÀI GIẢNG (CẤU TRÚC CHUẨN BAI.JSON)
+     */
+    const LESSON_DATA = {
+      videoId: "n6A8U1kxDcw",
+      title: "Toán 10 - Bài 15: Hàm số (Kết nối tri thức)",
+      channel: "VietJack THPT Official",
+      duration: 3227, // 53 phút 47 giây
+      stations: [
+        {
+          id: 1,
+          time: 159, // 02:39
+          topic: "Khái niệm hàm số",
+          question: "Cho hai đại lượng $x$ và $y$ liên hệ bởi hệ thức $y^2 = x$. Khẳng định nào sau đây là đúng?",
+          options: [
+            "$y$ là hàm số của $x$ vì với mỗi $x$ tính được $y$.",
+            "$y$ không là hàm số của $x$ vì với $x = 1$ có tới hai giá trị $y = 1$ và $y = -1$.",
+            "$x$ không là hàm số của $y$.",
+            "Tập xác định của hàm số là $\\mathbb{R}$."
+          ],
+          correct: 1,
+          hint1: "Nhớ lại định nghĩa: Với mỗi giá trị của $x$ thuộc tập xác định $D$, phải có duy nhất một giá trị $y$ tương ứng.",
+          hint2: "Thử thay $x = 1$ vào $y^2 = 1$, ta tìm được mấy giá trị của $y$?",
+          explanation: "Với $x = 1 > 0$, phương trình $y^2 = 1$ cho hai giá trị tương ứng là $y = 1$ và $y = -1$. Vi phạm điều kiện \"duy nhất một giá trị $y$\", do đó $y$ không phải là hàm số của $x$."
+        },
+        {
+          id: 2,
+          time: 510, // 08:30
+          topic: "Tìm tập xác định của hàm số",
+          question: "Tìm tập xác định $D$ của hàm số $y = \\frac{\\sqrt{2x + 3}}{3x - 6}$.",
+          options: [
+            "$D = \\left[-\\frac{3}{2}; +\\infty\\right) \\setminus \\{2\\}$",
+            "$D = \\left(-\\frac{3}{2}; +\\infty\\right) \\setminus \\{2\\}$",
+            "$D = \\left[-\\frac{3}{2}; 2\\right)$",
+            "$D = \\mathbb{R} \\setminus \\{2\\}$"
+          ],
+          correct: 0,
+          hint1: "Hàm số có chứa cả căn bậc hai ở tử thức và biến $x$ ở mẫu thức, cần kết hợp cả hai điều kiện.",
+          hint2: "Điều kiện là $2x + 3 \\ge 0$ và $3x - 6 \\ne 0$. Hãy giải từng bất phương trình/điều kiện rồi giao lại.",
+          explanation: "Hàm số xác định khi $\\begin{cases} 2x + 3 \\ge 0 \\\\ 3x - 6 \\ne 0 \\end{cases} \\Leftrightarrow \\begin{cases} x \\ge -\\frac{3}{2} \\\\ x \\ne 2 \\end{cases}$. Vậy tập xác định là $D = \\left[-\\frac{3}{2}; +\\infty\\right) \\setminus \\{2\\}$."
+        },
+        {
+          id: 3,
+          time: 696, // 11:36
+          topic: "Đồ thị của hàm số",
+          question: "Điểm nào sau đây thuộc đồ thị của hàm số $y = 2x + 1$?",
+          options: [
+            "$M(1; 2)$",
+            "$N(-1; -1)$",
+            "$P(0; -1)$",
+            "$Q(2; 3)$"
+          ],
+          correct: 1,
+          hint1: "Điểm $A(x_0; y_0)$ thuộc đồ thị hàm số $y = f(x)$ khi và chỉ khi $y_0 = f(x_0)$.",
+          hint2: "Thay hoành độ $x_0$ của từng điểm vào công thức $y = 2x + 1$ xem điểm nào cho ra đúng tung độ $y_0$.",
+          explanation: "Thay $x = -1$ vào $y = 2x + 1$ ta được $y = 2(-1) + 1 = -1$. Vậy điểm $N(-1; -1)$ thuộc đồ thị hàm số."
+        },
+        {
+          id: 4,
+          time: 915, // 15:15
+          topic: "Sự đồng biến, nghịch biến của hàm số",
+          question: "Quan sát đồ thị hàm số parabol $y = x^2$ (như thầy phân tích trong video), hàm số đồng biến trên khoảng nào?",
+          options: [
+            "$(-\\infty; 0)$",
+            "$(0; +\\infty)$",
+            "$(-\\infty; +\\infty)$",
+            "$(-1; 1)$"
+          ],
+          correct: 1,
+          hint1: "Quan sát đồ thị từ trái sang phải, khoảng đồng biến là khoảng mà đồ thị có xu hướng đi lên.",
+          hint2: "Với $x_1, x_2 > 0$ và $x_1 < x_2$, ta có $x_1^2 < x_2^2$.",
+          explanation: "Trên khoảng $(0; +\\infty)$, khi $x$ tăng thì giá trị $y = x^2$ tăng theo (đồ thị đi lên từ trái sang phải). Vậy hàm số đồng biến trên $(0; +\\infty)$."
+        },
+        {
+          id: 5,
+          time: 1435, // 23:55
+          topic: "Luyện tập tìm tập xác định nhiều điều kiện",
+          question: "Tập xác định của hàm số $y = \\sqrt{x + 1} + \\sqrt{1 - x}$ là:",
+          options: [
+            "$(-1; 1)$",
+            "$[-1; 1]$",
+            "$[1; +\\infty)$",
+            "$(-\\infty; -1]$"
+          ],
+          correct: 1,
+          hint1: "Cả hai biểu thức dưới dấu căn bậc hai đều phải lớn hơn hoặc bằng $0$.",
+          hint2: "Giải hệ điều kiện $x + 1 \\ge 0$ và $1 - x \\ge 0$.",
+          explanation: "Điều kiện xác định: $\\begin{cases} x + 1 \\ge 0 \\\\ 1 - x \\ge 0 \\end{cases} \\Leftrightarrow \\begin{cases} x \\ge -1 \\\\ x \\le 1 \\end{cases} \\Leftrightarrow -1 \\le x \\le 1$. Tập xác định là đoạn $[-1; 1]$."
+        },
+        {
+          id: 6,
+          time: 2465, // 41:05
+          topic: "Hàm số cho bởi nhiều công thức (Thực tiễn)",
+          question: "Theo bảng giá cước taxi trong bài giảng (mở cửa $10.000$đ cho $0,6$ km đầu; $13.000$đ/km từ sau $0,6$ km đến $25$ km; $11.000$đ/km cho phần trên $25$ km), đi quãng đường $27$ km hết bao nhiêu tiền?",
+          options: [
+            "$327.200$ đồng",
+            "$349.200$ đồng",
+            "$351.000$ đồng",
+            "$297.000$ đồng"
+          ],
+          correct: 1,
+          hint1: "Tách quãng đường $27$ km thành 3 chặng: $0,6$ km đầu, $24,4$ km tiếp theo (để đủ $25$ km), và $2$ km vượt mức $25$ km.",
+          hint2: "Tiền cước $= 10.000 + 24,4 \\times 13.000 + 2 \\times 11.000$.",
+          explanation: "Tổng tiền phải trả là: $10.000 + 24,4 \\times 13.000 + (27 - 25) \\times 11.000 = 10.000 + 317.200 + 22.000 = 349.200$ đồng."
+        }
+      ],
+      flashcards: [
+        {
+          front: "1. Định nghĩa hàm số",
+          back: "Nếu với mỗi giá trị của $x \\in D$ có <strong>một và chỉ một</strong> giá trị tương ứng của $y \\in \\mathbb{R}$ thì ta có một hàm số ($x$ là biến số, $y$ là hàm số của $x$)."
+        },
+        {
+          front: "2. Tập xác định & Tập giá trị",
+          back: "<strong>Tập xác định $D$</strong> là tập hợp tất cả các giá trị của biến số $x$ để biểu thức $f(x)$ có nghĩa.<br><br><strong>Tập giá trị</strong> là tập hợp tất cả các giá trị $y = f(x)$ tương ứng khi $x \\in D$."
+        },
+        {
+          front: "3. Điều kiện xác định thường gặp",
+          back: "• $\\sqrt{A(x)}$ xác định khi $A(x) \\ge 0$<br>• $\\frac{1}{B(x)}$ xác định khi $B(x) \\ne 0$<br>• $\\frac{1}{\\sqrt{C(x)}}$ xác định khi $C(x) > 0$"
+        },
+        {
+          front: "4. Đồ thị của hàm số",
+          back: "Đồ thị của hàm số $y = f(x)$ xác định trên tập $D$ là tập hợp tất cả các điểm $M(x; f(x))$ trên mặt phẳng tọa độ $Oxy$ với mọi $x \\in D$."
+        },
+        {
+          front: "5. Hàm số đồng biến",
+          back: "Hàm số $y = f(x)$ đồng biến (tăng) trên khoảng $(a; b)$ nếu:<br>$\\forall x_1, x_2 \\in (a; b), x_1 < x_2 \\Rightarrow f(x_1) < f(x_2)$.<br><em>Đồ thị đi lên từ trái sang phải.</em>"
+        },
+        {
+          front: "6. Hàm số nghịch biến",
+          back: "Hàm số $y = f(x)$ nghịch biến (giảm) trên khoảng $(a; b)$ nếu:<br>$\\forall x_1, x_2 \\in (a; b), x_1 < x_2 \\Rightarrow f(x_1) > f(x_2)$.<br><em>Đồ thị đi xuống từ trái sang phải.</em>"
+        }
+      ],
+      practiceQuestions: [
+        {
+          id: 1,
+          question: "Tìm tập xác định $D$ của hàm số $y = \\frac{2x - 1}{\\sqrt{4 - 2x}}$.",
+          options: [
+            "$D = (-\\infty; 2]$",
+            "$D = (-\\infty; 2)$",
+            "$D = (2; +\\infty)$",
+            "$D = \\mathbb{R} \\setminus \\{2\\}$"
+          ],
+          correct: 1,
+          explanation: "Biểu thức $\\frac{1}{\\sqrt{4 - 2x}}$ nằm dưới mẫu nên điều kiện là $4 - 2x > 0 \\Leftrightarrow 2x < 4 \\Leftrightarrow x < 2$. Vậy $D = (-\\infty; 2)$."
+        },
+        {
+          id: 2,
+          question: "Cho hàm số $f(x) = \\begin{cases} 2x + 3 & \\text{khi } x \\ge 1 \\\\ x^2 - 1 & \\text{khi } x < 1 \\end{cases}$. Tính giá trị biểu thức $P = f(2) + f(-2)$.",
+          options: [
+            "$P = 10$",
+            "$P = 4$",
+            "$P = 12$",
+            "$P = 6$"
+          ],
+          correct: 0,
+          explanation: "Với $x = 2 \\ge 1 \\Rightarrow f(2) = 2(2) + 3 = 7$. Với $x = -2 < 1 \\Rightarrow f(-2) = (-2)^2 - 1 = 3$. Vậy $P = 7 + 3 = 10$."
+        },
+        {
+          id: 3,
+          question: "Hàm số nào sau đây nghịch biến trên toàn bộ tập số thực $\\mathbb{R}$?",
+          options: [
+            "$y = 3x - 2$",
+            "$y = x^2$",
+            "$y = -2x + 5$",
+            "$y = \\sqrt{x}$"
+          ],
+          correct: 2,
+          explanation: "Hàm số bậc nhất $y = ax + b$ có hệ số $a = -2 < 0$ nên luôn nghịch biến trên $\\mathbb{R}$."
+        },
+        {
+          id: 4,
+          question: "Cho hàm số $y = f(x)$ có đồ thị là đoạn thẳng nối hai điểm $A(-2; 1)$ và $B(3; 4)$. Tập giá trị của hàm số này là:",
+          options: [
+            "$[-2; 3]$",
+            "$[1; 4]$",
+            "$(1; 4)$",
+            "$[-2; 4]$"
+          ],
+          correct: 1,
+          explanation: "Tập giá trị là tập hợp các tung độ $y$ của các điểm thuộc đồ thị. Đoạn thẳng nối $A(-2; 1)$ và $B(3; 4)$ có tung độ chạy từ $1$ đến $4$, nên tập giá trị là $[1; 4]$."
+        },
+        {
+          id: 5,
+          question: "Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y = \\sqrt{x - m + 1}$ xác định trên nửa khoảng $[2; +\\infty)$.",
+          options: [
+            "$m \\le 3$",
+            "$m \\ge 3$",
+            "$m < 3$",
+            "$m > 3$"
+          ],
+          correct: 0,
+          explanation: "Tập xác định của hàm số là $D = [m - 1; +\\infty)$. Để hàm số xác định trên $[2; +\\infty)$ thì $[2; +\\infty) \\subset [m - 1; +\\infty) \\Leftrightarrow m - 1 \\le 2 \\Leftrightarrow m \\le 3$."
+        },
+        {
+          id: 6,
+          question: "Một cửa hàng cho thuê xe đạp điện tính phí: $20.000$ đồng cho giờ đầu tiên và $12.000$ đồng cho mỗi giờ tiếp theo. Một học sinh thuê xe trong $4$ giờ thì phải trả số tiền là:",
+          options: [
+            "$48.000$ đồng",
+            "$68.000$ đồng",
+            "$56.000$ đồng",
+            "$80.000$ đồng"
+          ],
+          correct: 2,
+          explanation: "Với số giờ thuê $t = 4 > 1$, công thức tính tiền là $T(t) = 20.000 + 12.000(t - 1)$. Thay $t = 4$: $T(4) = 20.000 + 12.000 \\times 3 = 56.000$ đồng."
+        }
+      ]
+    };
+
+    /**
+     * TRẠNG THÁI ỨNG DỤNG (STATE)
+     */
+    const state = {
+      currentStep: 1,
+      player: null,
+      playerReady: false,
+      maxAllowedTime: 0, // Mốc thời gian tối đa học sinh đã xem hợp lệ (chống tua vượt trạm)
+      lastValidTime: 0,
+      activeStationId: null, // ID trạm đang bật câu hỏi
+      stationProgress: {}, // { [id]: { completed: bool, score: 0..100, hintsUsed: 0..2, solvedBySolution: bool } }
+      fcIndex: 0,
+      fcFlipped: false,
+      fcMastered: new Set(),
+      practiceAnswers: {}, // { [qId]: optionIndex }
+      practiceSubmitted: false,
+      practiceAttempts: 0,
+      practiceLastScore: null,
+      teacherMode: false
+    };
+
+    // Khởi tạo tiến độ trạm
+    function initStationProgress() {
+      LESSON_DATA.stations.forEach(st => {
+        if (!state.stationProgress[st.id]) {
+          state.stationProgress[st.id] = {
+            completed: false,
+            score: 0,
+            hintsUsed: 0,
+            solvedBySolution: false
+          };
+        }
+      });
+    }
+
+    /**
+     * TIỆN ÍCH HIỂN THỊ & TOAST
+     */
+    function formatSeconds(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        warn: 'bg-amber-600 text-white border-amber-500',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function renderMath() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    /**
+     * CHUYỂN ĐỔI GIỮA 4 BƯỚC
+     */
+    function switchStep(stepNum) {
+      state.currentStep = stepNum;
+      document.querySelectorAll('.step-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step-${stepNum}`).classList.remove('hidden');
+
+      // Cập nhật giao diện nút tab
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        const badge = btn.querySelector('span:first-child');
+        if (i === stepNum) {
+          btn.className = 'step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+          badge.className = 'w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center shrink-0';
+        } else {
+          btn.className = 'step-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+          badge.className = 'w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center shrink-0';
+        }
+      }
+
+      if (stepNum !== 1 && state.player && state.playerReady && typeof state.player.pauseVideo === 'function') {
+        state.player.pauseVideo();
+      }
+      if (stepNum === 2) {
+        renderFlashcard();
+      }
+      if (stepNum === 4) {
+        updateResultsPage();
+      }
+      renderMath();
+    }
+
+    /**
+     * TÍCH HỢP YOUTUBE IFRAME PLAYER API & LOGIC CHỐNG TUA VƯỢT TRẠM
+     */
+    function loadYouTubeAPI() {
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      const firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      state.player = new YT.Player('youtube-player', {
+        videoId: LESSON_DATA.videoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            state.playerReady = true;
+            startVideoWatcher();
+          }
+        }
+      });
+    };
+
+    function getFirstUncompletedStation() {
+      const sorted = [...LESSON_DATA.stations].sort((a, b) => a.time - b.time);
+      return sorted.find(st => !state.stationProgress[st.id]?.completed) || null;
+    }
+
+    function startVideoWatcher() {
+      setInterval(() => {
+        if (!state.player || !state.playerReady || typeof state.player.getCurrentTime !== 'function') return;
+
+        const currentTime = state.player.getCurrentTime();
+        const playerState = state.player.getPlayerState();
+
+        // Cập nhật đồng hồ hiển thị
+        document.getElementById('video-time-display').textContent = formatSeconds(currentTime);
+        const gvTimeEl = document.getElementById('gv-live-time');
+        if (gvTimeEl) gvTimeEl.textContent = formatSeconds(currentTime);
+
+        // Nếu đang ở chế độ giáo viên thì không khóa tua
+        if (state.teacherMode) return;
+
+        // Nếu đang mở câu hỏi trạm mà video vẫn chạy thì ép dừng lại
+        if (state.activeStationId !== null) {
+          if (playerState === YT.PlayerState.PLAYING) {
+            state.player.pauseVideo();
+          }
+          return;
+        }
+
+        const nextUncompleted = getFirstUncompletedStation();
+
+        if (nextUncompleted) {
+          // Chống tua vượt qua mốc của trạm chưa hoàn thành (cho phép sai số 1.5s)
+          if (currentTime > nextUncompleted.time + 1.5) {
+            state.player.seekTo(Math.max(0, state.lastValidTime), true);
+            showToast(`⚠️ Em cần hoàn thành Trạm ${nextUncompleted.id} (${formatSeconds(nextUncompleted.time)}) trước khi tua tiếp!`, 'warn');
+            return;
+          }
+
+          // Chạm đúng mốc trạm chưa hoàn thành -> Tự dừng và bật câu hỏi
+          if (currentTime >= nextUncompleted.time - 0.4 && currentTime <= nextUncompleted.time + 1.5 && playerState === YT.PlayerState.PLAYING) {
+            state.player.pauseVideo();
+            openStation(nextUncompleted.id);
+            return;
+          }
+        }
+
+        // Cập nhật vị trí hợp lệ gần nhất
+        if (playerState === YT.PlayerState.PLAYING) {
+          state.lastValidTime = currentTime;
+          if (currentTime > state.maxAllowedTime) {
+            state.maxAllowedTime = currentTime;
+          }
+        }
+      }, 400);
+    }
+
+    /**
+     * QUẢN LÝ TRẠM DỪNG CÂU HỎI (BƯỚC 1)
+     */
+    function renderStationsTimeline() {
+      const container = document.getElementById('stations-timeline');
+      const sorted = [...LESSON_DATA.stations].sort((a, b) => a.time - b.time);
+      let completedCount = 0;
+
+      container.innerHTML = sorted.map((st, idx) => {
+        const prog = state.stationProgress[st.id];
+        if (prog.completed) completedCount++;
+
+        let statusBadge = `<span class="text-[11px] font-medium text-slate-400">Chưa tới</span>`;
+        let cardStyle = "border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-slate-700";
+
+        if (prog.completed) {
+          statusBadge = `<span class="text-[11px] font-bold text-emerald-700">✓ ${prog.score}%</span>`;
+          cardStyle = "border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900";
+        } else if (state.activeStationId === st.id) {
+          statusBadge = `<span class="text-[11px] font-bold text-indigo-700 animate-pulse">Đang làm</span>`;
+          cardStyle = "border-indigo-400 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-200";
+        }
+
+        return `
+          <button onclick="handleStationClick(${st.id})" class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between gap-1 ${cardStyle}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-bold">Trạm ${idx + 1}</span>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-white/80 text-slate-700 border border-slate-200/70">${formatSeconds(st.time)}</span>
+            </div>
+            <p class="text-[11px] truncate w-full opacity-85">${st.topic}</p>
+            <div class="mt-0.5">${statusBadge}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('stations-completed-count').textContent = completedCount;
+      document.getElementById('stations-total-count').textContent = sorted.length;
+
+      // Cập nhật gợi ý trạm tiếp theo ở màn hình chờ
+      const nextSt = getFirstUncompletedStation();
+      const hintEl = document.getElementById('next-station-hint');
+      if (hintEl) {
+        if (nextSt) {
+          const indexNum = sorted.findIndex(s => s.id === nextSt.id) + 1;
+          hintEl.textContent = `${formatSeconds(nextSt.time)} (Trạm ${indexNum})`;
+        } else {
+          hintEl.textContent = "Đã hoàn thành tất cả các trạm!";
+        }
+      }
+    }
+
+    function handleStationClick(stationId) {
+      const st = LESSON_DATA.stations.find(s => s.id === stationId);
+      if (!st) return;
+      const prog = state.stationProgress[stationId];
+      const nextUncompleted = getFirstUncompletedStation();
+
+      // Chỉ cho phép nhảy tới trạm đã hoàn thành hoặc trạm kế tiếp đang chờ
+      if (prog.completed || (nextUncompleted && nextUncompleted.id === stationId) || state.teacherMode) {
+        if (state.player && state.playerReady) {
+          state.player.seekTo(st.time, true);
+          state.player.pauseVideo();
+        }
+        openStation(stationId);
+      } else {
+        showToast(`🔒 Em hãy hoàn thành Trạm ${nextUncompleted.id} trước khi mở trạm này nhé!`, 'warn');
+      }
+    }
+
+    function jumpToNextStation() {
+      const nextSt = getFirstUncompletedStation();
+      if (!nextSt) {
+        showToast("🎉 Em đã hoàn thành tất cả các trạm trong video!", "success");
+        return;
+      }
+      if (state.player && state.playerReady) {
+        const target = Math.max(0, nextSt.time - 2);
+        state.lastValidTime = target;
+        state.player.seekTo(target, true);
+        state.player.playVideo();
+        showToast(`⏩ Đã chuyển tới sát mốc ${formatSeconds(nextSt.time)}...`, 'info');
+      } else {
+        openStation(nextSt.id);
+      }
+    }
+
+    function openStation(stationId) {
+      const st = LESSON_DATA.stations.find(s => s.id === stationId);
+      if (!st) return;
+      state.activeStationId = stationId;
+
+      const sorted = [...LESSON_DATA.stations].sort((a, b) => a.time - b.time);
+      const stIndex = sorted.findIndex(s => s.id === stationId) + 1;
+      const prog = state.stationProgress[stationId];
+
+      document.getElementById('station-idle-view').classList.add('hidden');
+      document.getElementById('station-active-view').classList.remove('hidden');
+
+      document.getElementById('active-station-badge').textContent = `Trạm ${stIndex} • ${formatSeconds(st.time)}`;
+      document.getElementById('active-station-topic').textContent = st.topic;
+      document.getElementById('active-station-question').innerHTML = st.question;
+
+      // Tính điểm tối đa hiện tại dựa trên số gợi ý đã mở
+      const potentialScore = prog.solvedBySolution ? 0 : (prog.hintsUsed === 0 ? 100 : (prog.hintsUsed === 1 ? 60 : 30));
+      document.getElementById('active-station-max-score').textContent = prog.completed
+        ? `Điểm đạt được: ${prog.score}%`
+        : `Điểm tối đa: ${potentialScore}%`;
+
+      // Render các phương án
+      const optionsContainer = document.getElementById('active-station-options');
+      const labels = ['A', 'B', 'C', 'D'];
+      optionsContainer.innerHTML = st.options.map((opt, idx) => {
+        let btnClass = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+        if (prog.completed && idx === st.correct) {
+          btnClass = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+        }
+        return `
+          <button onclick="answerStation(${idx})" id="st-opt-${idx}" class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 text-sm ${btnClass}">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
+            <span class="flex-1 leading-snug">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Khôi phục trạng thái Gợi ý & Lời giải
+      const h1 = document.getElementById('hint-1-content');
+      const h2 = document.getElementById('hint-2-content');
+      const solBox = document.getElementById('station-solution-box');
+      const btnH1 = document.getElementById('btn-hint-1');
+      const btnH2 = document.getElementById('btn-hint-2');
+      const btnSol = document.getElementById('btn-show-solution');
+      const btnCont = document.getElementById('btn-continue-video');
+
+      h1.classList.add('hidden');
+      h2.classList.add('hidden');
+      solBox.classList.add('hidden');
+      btnH1.classList.remove('hidden');
+      btnH2.classList.add('hidden');
+      btnSol.classList.remove('hidden');
+      btnCont.classList.add('hidden');
+
+      if (prog.hintsUsed >= 1) {
+        h1.innerHTML = `<strong>💡 Gợi ý 1:</strong> ${st.hint1}`;
+        h1.classList.remove('hidden');
+        btnH1.classList.add('hidden');
+        btnH2.classList.remove('hidden');
+      }
+      if (prog.hintsUsed >= 2) {
+        h2.innerHTML = `<strong>💡 Gợi ý 2:</strong> ${st.hint2}`;
+        h2.classList.remove('hidden');
+        btnH2.classList.add('hidden');
+      }
+      if (prog.completed) {
+        document.getElementById('station-solution-text').innerHTML = st.explanation;
+        solBox.classList.remove('hidden');
+        btnH1.classList.add('hidden');
+        btnH2.classList.add('hidden');
+        btnSol.classList.add('hidden');
+        btnCont.classList.remove('hidden');
+      }
+
+      renderStationsTimeline();
+      renderMath();
+    }
+
+    function revealHint(level) {
+      const st = LESSON_DATA.stations.find(s => s.id === state.activeStationId);
+      if (!st) return;
+      const prog = state.stationProgress[st.id];
+      if (prog.completed) return;
+
+      if (level === 1 && prog.hintsUsed < 1) {
+        prog.hintsUsed = 1;
+      } else if (level === 2 && prog.hintsUsed < 2) {
+        prog.hintsUsed = 2;
+      }
+      openStation(st.id);
+    }
+
+    function revealSolution() {
+      const st = LESSON_DATA.stations.find(s => s.id === state.activeStationId);
+      if (!st) return;
+      const prog = state.stationProgress[st.id];
+      prog.completed = true;
+      prog.solvedBySolution = true;
+      prog.score = 0;
+      state.lastValidTime = st.time + 1.6;
+      showToast("Đã mở lời giải chi tiết (0% điểm trạm). Bấm Tiếp tục để học tiếp!", "info");
+      openStation(st.id);
+    }
+
+    function answerStation(selectedIdx) {
+      const st = LESSON_DATA.stations.find(s => s.id === state.activeStationId);
+      if (!st) return;
+      const prog = state.stationProgress[st.id];
+      if (prog.completed) return;
+
+      const optBtn = document.getElementById(`st-opt-${selectedIdx}`);
+      if (selectedIdx === st.correct) {
+        // Đúng!
+        const earned = prog.hintsUsed === 0 ? 100 : (prog.hintsUsed === 1 ? 60 : 30);
+        prog.completed = true;
+        prog.score = earned;
+        state.lastValidTime = st.time + 1.6;
+        showToast(`🎉 Chính xác! Em đạt ${earned}% điểm của trạm này.`, "success");
+        openStation(st.id);
+      } else {
+        // Sai -> Đánh dấu đỏ nhẹ và cho chọn lại hoặc mở gợi ý
+        if (optBtn) {
+          optBtn.classList.remove('border-slate-200');
+          optBtn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+        }
+        showToast("❌ Chưa chính xác! Em hãy kiểm tra lại hoặc dùng Gợi ý nhé.", "error");
+      }
+    }
+
+    function continueAfterStation() {
+      const st = LESSON_DATA.stations.find(s => s.id === state.activeStationId);
+      state.activeStationId = null;
+      document.getElementById('station-active-view').classList.add('hidden');
+      document.getElementById('station-idle-view').classList.remove('hidden');
+      renderStationsTimeline();
+
+      if (state.player && state.playerReady) {
+        if (st) {
+          state.lastValidTime = st.time + 1.8;
+          state.player.seekTo(st.time + 1.8, true);
+        }
+        state.player.playVideo();
+      }
+    }
+
+    /**
+     * BƯỚC 2: THẺ GHI NHỚ 3D (FLASHCARDS)
+     */
+    function renderFlashcard() {
+      const total = LESSON_DATA.flashcards.length;
+      const card = LESSON_DATA.flashcards[state.fcIndex];
+      const inner = document.getElementById('flashcard-inner');
+
+      state.fcFlipped = false;
+      inner.classList.remove('rotate-y-180');
+
+      document.getElementById('fc-front-text').innerHTML = card.front;
+      document.getElementById('fc-back-text').innerHTML = card.back;
+      document.getElementById('fc-index-display').textContent = state.fcIndex + 1;
+      document.getElementById('fc-progress-bar').style.width = `${((state.fcIndex + 1) / total) * 100}%`;
+      document.getElementById('fc-mastered-count').textContent = state.fcMastered.size;
+
+      const btnMaster = document.getElementById('btn-mark-mastered');
+      if (state.fcMastered.has(state.fcIndex)) {
+        btnMaster.textContent = "★ Đã thuộc thẻ này";
+        btnMaster.className = "px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-sm transition";
+      } else {
+        btnMaster.textContent = "✓ Đánh dấu đã thuộc";
+        btnMaster.className = "px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-sm font-bold transition";
+      }
+
+      renderMath();
+    }
+
+    function flipFlashcard() {
+      state.fcFlipped = !state.fcFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (state.fcFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextFlashcard() {
+      state.fcIndex = (state.fcIndex + 1) % LESSON_DATA.flashcards.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      state.fcIndex = (state.fcIndex - 1 + LESSON_DATA.flashcards.length) % LESSON_DATA.flashcards.length;
+      renderFlashcard();
+    }
+
+    function toggleMasteredFlashcard() {
+      if (state.fcMastered.has(state.fcIndex)) {
+        state.fcMastered.delete(state.fcIndex);
+      } else {
+        state.fcMastered.add(state.fcIndex);
+        showToast("👍 Đã đánh dấu thuộc thẻ ghi nhớ!", "success");
+      }
+      renderFlashcard();
+    }
+
+    /**
+     * BƯỚC 3: LUYỆN TẬP TỔNG HỢP
+     */
+    function renderPracticeQuestions() {
+      const container = document.getElementById('practice-questions-list');
+      const labels = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = LESSON_DATA.practiceQuestions.map((q, qIdx) => {
+        const chosen = state.practiceAnswers[q.id];
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
+            <div class="flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs shrink-0 mt-0.5">Câu ${qIdx + 1}</span>
+              <div class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${q.question}</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              ${q.options.map((opt, optIdx) => {
+                let optStyle = "border-slate-200 hover:border-indigo-300 bg-white text-slate-800";
+                let badgeStyle = "bg-slate-100 text-slate-700";
+
+                if (!state.practiceSubmitted) {
+                  if (chosen === optIdx) {
+                    optStyle = "border-indigo-600 bg-indigo-50/70 text-indigo-950 font-semibold ring-1 ring-indigo-600";
+                    badgeStyle = "bg-indigo-600 text-white";
+                  }
+                } else {
+                  if (optIdx === q.correct) {
+                    optStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                    badgeStyle = "bg-emerald-600 text-white";
+                  } else if (chosen === optIdx && chosen !== q.correct) {
+                    optStyle = "border-rose-400 bg-rose-50 text-rose-950";
+                    badgeStyle = "bg-rose-600 text-white";
+                  } else {
+                    optStyle = "border-slate-100 bg-slate-50/50 text-slate-500";
+                  }
+                }
+
+                return `
+                  <button onclick="selectPracticeOption(${q.id}, ${optIdx})" ${state.practiceSubmitted ? 'disabled' : ''} class="text-left p-3 rounded-xl border-2 transition flex items-start gap-2.5 text-sm ${optStyle}">
+                    <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">${labels[optIdx]}</span>
+                    <span class="flex-1 leading-snug">${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${state.practiceSubmitted ? `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                <p class="font-bold ${chosen === q.correct ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${chosen === q.correct ? '✓ Chính xác!' : `✗ Chưa đúng (Đáp án đúng: ${labels[q.correct]})`}
+                </p>
+                <p class="leading-relaxed">${q.explanation}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('practice-attempt-badge').textContent = state.practiceAttempts + (state.practiceSubmitted ? 0 : 1);
+      renderMath();
+    }
+
+    function selectPracticeOption(qId, optIdx) {
+      if (state.practiceSubmitted) return;
+      state.practiceAnswers[qId] = optIdx;
+      renderPracticeQuestions();
+    }
+
+    function submitPractice() {
+      const total = LESSON_DATA.practiceQuestions.length;
+      const answeredCount = Object.keys(state.practiceAnswers).length;
+      if (answeredCount < total) {
+        showToast(`⚠️ Em mới chọn ${answeredCount}/${total} câu. Hãy hoàn thành hết trước khi nộp nhé!`, "warn");
+        return;
+      }
+
+      let correctCount = 0;
+      LESSON_DATA.practiceQuestions.forEach(q => {
+        if (state.practiceAnswers[q.id] === q.correct) correctCount++;
+      });
+
+      state.practiceSubmitted = true;
+      state.practiceAttempts += 1;
+      const score10 = ((correctCount / total) * 10).toFixed(1);
+      state.practiceLastScore = `${score10}/10 (${correctCount}/${total} câu)`;
+
+      const scoreBadge = document.getElementById('practice-score-badge');
+      scoreBadge.textContent = `Điểm: ${score10}/10`;
+      scoreBadge.classList.remove('hidden');
+
+      document.getElementById('btn-submit-practice').classList.add('hidden');
+      document.getElementById('btn-retry-practice').classList.remove('hidden');
+      document.getElementById('practice-status-hint').innerHTML = `🎉 Em đã trả lời đúng <strong>${correctCount}/${total}</strong> câu (Đạt <strong>${score10} điểm</strong>).`;
+
+      showToast(`🎉 Đã chấm điểm xong: ${score10}/10 điểm!`, "success");
+      renderPracticeQuestions();
+    }
+
+    function retryPractice() {
+      state.practiceAnswers = {};
+      state.practiceSubmitted = false;
+      document.getElementById('practice-score-badge').classList.add('hidden');
+      document.getElementById('btn-submit-practice').classList.remove('hidden');
+      document.getElementById('btn-retry-practice').classList.add('hidden');
+      document.getElementById('practice-status-hint').textContent = "Lượt làm bài mới đã sẵn sàng. Hãy chọn đáp án cho cả 6 câu hỏi.";
+      renderPracticeQuestions();
+    }
+
+    /**
+     * BƯỚC 4: TỔNG HỢP KẾT QUẢ & GỬI ZALO
+     */
+    function updateResultsPage() {
+      const totalStations = LESSON_DATA.stations.length;
+      let completedStations = 0;
+      let sumStationScore = 0;
+
+      LESSON_DATA.stations.forEach(st => {
+        const p = state.stationProgress[st.id];
+        if (p && p.completed) {
+          completedStations++;
+          sumStationScore += p.score;
+        }
+      });
+
+      const avgStationScore = totalStations > 0 ? Math.round(sumStationScore / totalStations) : 0;
+      document.getElementById('res-station-score').textContent = `${avgStationScore}%`;
+      document.getElementById('res-station-detail').textContent = `Hoàn thành ${completedStations}/${totalStations} trạm`;
+
+      document.getElementById('res-flashcard-score').textContent = `${state.fcMastered.size}/${LESSON_DATA.flashcards.length}`;
+
+      if (state.practiceLastScore) {
+        document.getElementById('res-practice-score').textContent = state.practiceLastScore.split(' ')[0];
+        document.getElementById('res-practice-detail').textContent = `Lượt làm: ${state.practiceAttempts}`;
+      } else {
+        document.getElementById('res-practice-score').textContent = "Chưa nộp";
+        document.getElementById('res-practice-detail').textContent = "Lượt làm: 0";
+      }
+
+      updateSummaryPreview();
+    }
+
+    function updateSummaryPreview() {
+      const name = document.getElementById('student-name').value.trim() || "(Chưa nhập họ tên)";
+      const cls = document.getElementById('student-class').value.trim() || "(Chưa nhập lớp)";
+
+      const totalStations = LESSON_DATA.stations.length;
+      let completedStations = 0;
+      let sumStationScore = 0;
+      LESSON_DATA.stations.forEach(st => {
+        const p = state.stationProgress[st.id];
+        if (p && p.completed) {
+          completedStations++;
+          sumStationScore += p.score;
+        }
+      });
+      const avgStationScore = totalStations > 0 ? Math.round(sumStationScore / totalStations) : 0;
+      const practiceText = state.practiceLastScore
+        ? `${state.practiceLastScore} - Lần nộp thứ ${state.practiceAttempts}`
+        : "Chưa nộp bài";
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ngày ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
+      const report = [
+        `📊 BÁO CÁO KẾT QUẢ HỌC TẬP TƯƠNG TÁC`,
+        `• Học sinh: ${name} - Lớp: ${cls}`,
+        `• Bài học: ${LESSON_DATA.title}`,
+        `• Trạm dừng Video: ${avgStationScore}% (${completedStations}/${totalStations} trạm)`,
+        `• Thẻ ghi nhớ: ${state.fcMastered.size}/${LESSON_DATA.flashcards.length} thẻ đã thuộc`,
+        `• Luyện tập tổng hợp: ${practiceText}`,
+        `• Thời gian hoàn thành: ${timeStr}`
+      ].join('\n');
+
+      document.getElementById('zalo-report-preview').value = report;
+    }
+
+    function copyZaloReport() {
+      const name = document.getElementById('student-name').value.trim();
+      const cls = document.getElementById('student-class').value.trim();
+      if (!name || !cls) {
+        showToast("⚠️ Em hãy nhập đầy đủ Họ tên và Lớp trước khi sao chép nhé!", "warn");
+      }
+      updateSummaryPreview();
+      const textarea = document.getElementById('zalo-report-preview');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast("✅ Đã sao chép báo cáo! Em hãy mở Zalo và Dán (Paste) gửi thầy/cô.", "success");
+      } catch (e) {
+        showToast("Không thể tự động sao chép, em hãy bôi đen khung văn bản và nhấn Ctrl+C.", "warn");
+      }
+    }
+
+    /**
+     * CHẾ ĐỘ GIÁO VIÊN (?gv=1)
+     */
+    function checkTeacherModeFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('gv') === '1') {
+        enableTeacherMode();
+      }
+    }
+
+    function enableTeacherMode() {
+      state.teacherMode = true;
+      document.getElementById('gv-badge').classList.remove('hidden');
+      document.getElementById('gv-panel').classList.remove('hidden');
+      renderStationsTimeline();
+    }
+
+    function toggleTeacherMode() {
+      if (!state.teacherMode) {
+        enableTeacherMode();
+        switchStep(1);
+        showToast("🛠️ Đã bật Chế độ Giáo viên!", "info");
+      } else {
+        switchStep(1);
+      }
+    }
+
+    function gvCaptureTime() {
+      let currentSec = 0;
+      if (state.player && state.playerReady && typeof state.player.getCurrentTime === 'function') {
+        currentSec = Math.floor(state.player.getCurrentTime());
+        state.player.pauseVideo();
+      }
+      document.getElementById('gv-time-sec').value = currentSec;
+      document.getElementById('gv-editor-form').classList.remove('hidden');
+    }
+
+    function gvSaveStation() {
+      const timeSec = parseInt(document.getElementById('gv-time-sec').value, 10);
+      const topic = document.getElementById('gv-title').value.trim() || "Câu hỏi củng cố";
+      const question = document.getElementById('gv-question').value.trim();
+      const opts = [
+        document.getElementById('gv-opt-0').value.trim(),
+        document.getElementById('gv-opt-1').value.trim(),
+        document.getElementById('gv-opt-2').value.trim(),
+        document.getElementById('gv-opt-3').value.trim()
+      ];
+      const correct = parseInt(document.getElementById('gv-correct').value, 10);
+      const explanation = document.getElementById('gv-explanation').value.trim() || "Xem lại lý thuyết trong bài giảng.";
+
+      if (isNaN(timeSec) || !question || opts.some(o => !o)) {
+        showToast("⚠️ Thầy/cô vui lòng nhập đầy đủ mốc giây, câu hỏi và 4 phương án!", "warn");
+        return;
+      }
+
+      const newId = Date.now();
+      LESSON_DATA.stations.push({
+        id: newId,
+        time: timeSec,
+        topic,
+        question,
+        options: opts,
+        correct,
+        hint1: "Hãy xem lại đoạn video ngay trước trạm dừng này.",
+        hint2: "Áp dụng trực tiếp định nghĩa hoặc công thức vừa nêu.",
+        explanation
+      });
+
+      initStationProgress();
+      renderStationsTimeline();
+      document.getElementById('gv-editor-form').classList.add('hidden');
+      showToast(`✅ Đã thêm trạm mới tại mốc ${formatSeconds(timeSec)}!`, "success");
+    }
+
+    function gvDownloadJSON() {
+      const blob = new Blob([JSON.stringify(LESSON_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bai.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function gvDownloadHTML() {
+      // Cập nhật dữ liệu LESSON_DATA trực tiếp vào mã nguồn HTML hiện tại để tải về
+      const currentHTML = document.documentElement.outerHTML;
+      const updatedHTML = currentHTML.replace(
+        /const LESSON_DATA = \{[\s\S]*?\n    \};/,
+        `const LESSON_DATA = ${JSON.stringify(LESSON_DATA, null, 4)};`
+      );
+      const blob = new Blob(['<!DOCTYPE html>\n' + updatedHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("💾 Đã xuất tệp index.html mới kèm các trạm cập nhật!", "success");
+    }
+
+    /**
+     * KHỞI CHẠY KHI TRANG TẢI XONG
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initStationProgress();
+      renderStationsTimeline();
+      renderFlashcard();
+      renderPracticeQuestions();
+      updateSummaryPreview();
+      checkTeacherModeFromURL();
+      loadYouTubeAPI();
+    });
+  </script>
+</body>
+</html>
